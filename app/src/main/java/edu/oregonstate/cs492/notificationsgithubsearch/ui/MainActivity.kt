@@ -10,8 +10,16 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.google.android.material.appbar.MaterialToolbar
+import edu.oregonstate.cs492.notificationsgithubsearch.BookmarksSyncWorker
 import edu.oregonstate.cs492.notificationsgithubsearch.R
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private lateinit var appBarConfig: AppBarConfiguration
@@ -38,10 +46,32 @@ class MainActivity : AppCompatActivity() {
             navController,
             appBarConfig
         )
+
+        launchBookmarksSyncWorker()
     }
 
     override fun onSupportNavigateUp(): Boolean {
         val navController = findNavController(R.id.nav_host_fragment)
         return navController.navigateUp(appBarConfig) || super.onSupportNavigateUp()
+    }
+
+    private fun launchBookmarksSyncWorker() {
+//        val constraints = Constraints.Builder()
+//            .setRequiredNetworkType(NetworkType.CONNECTED)
+//            .build()
+//        val workRequest = PeriodicWorkRequestBuilder<BookmarksSyncWorker>(
+//            12,
+//            TimeUnit.HOURS
+//        )
+//            .setConstraints(constraints)
+//            .build()
+//
+//        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+//            "bookmarksSyncWorker",
+//            ExistingPeriodicWorkPolicy.KEEP,
+//            workRequest
+//        )
+        val workRequest = OneTimeWorkRequest.from(BookmarksSyncWorker::class.java)
+        WorkManager.getInstance(this).enqueue(workRequest)
     }
 }

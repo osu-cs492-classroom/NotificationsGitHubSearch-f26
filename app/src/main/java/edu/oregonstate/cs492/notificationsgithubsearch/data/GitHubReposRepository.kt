@@ -21,4 +21,14 @@ class GitHubReposRepository(
                 Result.failure(e)
             }
         }
+
+    suspend fun loadRepo(name: String): Result<GitHubRepo> =
+        withContext(ioDispatcher) {
+            try {
+                val repo = service.getRepo(name)
+                Result.success(repo)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
 }
