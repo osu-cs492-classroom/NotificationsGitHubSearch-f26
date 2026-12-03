@@ -1,5 +1,9 @@
 package edu.oregonstate.cs492.notificationsgithubsearch.ui
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -47,6 +51,8 @@ class MainActivity : AppCompatActivity() {
             appBarConfig
         )
 
+        createStarsNotificationChannel()
+
         launchBookmarksSyncWorker()
     }
 
@@ -73,5 +79,17 @@ class MainActivity : AppCompatActivity() {
 //        )
         val workRequest = OneTimeWorkRequest.from(BookmarksSyncWorker::class.java)
         WorkManager.getInstance(this).enqueue(workRequest)
+    }
+
+    private fun createStarsNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                getString(R.string.notification_stars_channel),
+                getString(R.string.notification_stars_channel_title),
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
     }
 }
