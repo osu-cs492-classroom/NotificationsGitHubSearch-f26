@@ -1,6 +1,7 @@
 package edu.oregonstate.cs492.notificationsgithubsearch
 
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -44,10 +45,13 @@ class BookmarksSyncWorker(
     }
 
     private fun sendNotification(repo: GitHubRepo) {
+        val args = Bundle().also {
+            it.putSerializable("repo", repo)
+        }
         val pendingIntent = NavDeepLinkBuilder(applicationContext)
             .setGraph(R.navigation.main_nav_graph)
             .setDestination(R.id.repo_detail)
-            .setArguments(bundleOf("repo" to repo))
+            .setArguments(args)
             .createPendingIntent()
 
         val builder = NotificationCompat.Builder(
